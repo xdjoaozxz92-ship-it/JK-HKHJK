@@ -58,7 +58,7 @@ class ChartEditorPopup : public Popup {
     }
 
     std::filesystem::path chartPath() {
-        return utf8ToPath(Mod::get()->getSaveDir().string()) / fmt::format("chart-{}.gh", getIDString(m_level));
+        return configFolder("charts") / fmt::format("chart-{}.gh", getIDString(m_level));
     }
 
     double stepTime() { return 30.0 / m_bpm; }
@@ -75,8 +75,9 @@ class ChartEditorPopup : public Popup {
         std::ifstream file(this->chartPath(), std::ios::binary);
         if (!file) {
             // charts saved before the .gh extension
-            auto old = this->chartPath();
-            old.replace_extension(".gdr.json");
+            auto old = utf8ToPath(Mod::get()->getSaveDir().string()) / this->chartPath().filename();
+            std::error_code ec;
+            if (!std::filesystem::exists(old, ec)) old.replace_extension(".gdr.json");
             file = std::ifstream(old, std::ios::binary);
         }
         if (!file) return;
@@ -262,3 +263,8 @@ class $modify(GeoHeroEditorUI, EditorUI) {
         }
     }
 };
+
+$on_mod(Loaded) {
+    configFolder("charts");
+    configFolder("skins");
+}

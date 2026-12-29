@@ -113,6 +113,13 @@ bool Overlay::init() {
     this->LABELS();
     this->initButtons();
 
+    // FNF style: mirror the playfield so the targets are on top
+    if (isUpscroll()) {
+        this->setScaleY(-1.f);
+        m_labelsContainer->setScaleY(-1.f);
+        m_labelsContainer->setPositionY(18.f);
+    }
+
     for (const auto& [key, path] : std::array<std::pair<std::string, int>, 4>{
         std::pair{"blue-key", 0},
         {"yellow-key", 1},
@@ -138,6 +145,29 @@ bool Overlay::init() {
                 }
 
                 m_pathsPressing[path] = down;
+
+                // glow on the target when the key is pressed
+                if (down) {
+                    auto glow = arrowSprite();
+                    float size = (isMania() ? 58.f : 36.f) / glow->getContentWidth();
+                    float angle = isMania()
+                        ? std::array{-90.f, 180.f, 0.f, 90.f}[path]
+                        : std::array{-90.f, 0.f, 90.f, 180.f}[path];
+                    glow->setScaleX(size);
+                    glow->setScaleY(isUpscroll() ? -size : size);
+                    glow->setRotation(isUpscroll() ? -angle : angle);
+                    glow->setPosition(m_hitButtons[path]->getPosition());
+                    glow->setColor(isMania()
+                        ? (path == 1 || path == 2 ? ccColor3B{ 0, 240, 255 } : ccColor3B{ 255, 60, 185 })
+                        : ccColor3B{ 255, 255, 255 });
+                    glow->setBlendFunc({ GL_SRC_ALPHA, GL_ONE });
+                    this->addChild(glow, 6);
+                    glow->runAction(CCSequence::create(
+                        CCFadeOut::create(0.25f),
+                        CCRemoveSelf::create(),
+                        nullptr
+                    ));
+                }
 
                 if (getSetting<"any-key", bool>()) {
                     auto pressingAnything = false;
@@ -183,6 +213,7 @@ void Overlay::update(float dt) {
     if (!countdown) {
         countdown = CCLabelBMFont::create("", "bigFont.fnt");
         countdown->setID("countdown"_spr);
+        countdown->setScaleY(isUpscroll() ? -1.f : 1.f);
         countdown->setPosition(CCDirector::get()->getWinSize() / 2.f);
         this->addChild(countdown, 10);
     }
@@ -800,7 +831,7 @@ void Overlay::spawnThingy(int path, int accuracy) {
         auto mult = random::generate<bool>() ? 1 : -1;
 
         auto sprite = CCSprite::createWithTexture(renderTexture->getSprite()->getTexture());
-        sprite->setFlipY(true);
+        sprite->setFlipY(!isUpscroll());
         sprite->setPosition(m_hitButtons[path]->getPosition()
             + ccp(random::generate<float>(10.f, 14.f) * mult, random::generate<float>(13.f, 18.f))
         );

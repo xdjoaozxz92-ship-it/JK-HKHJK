@@ -84,6 +84,28 @@ static bool isMania() {
     return getSetting<"mania-style", bool>();
 }
 
+// geode/config/<mod id>/charts and /skins
+static std::filesystem::path configFolder(char const* name) {
+    auto dir = utf8ToPath(Mod::get()->getConfigDir().string()) / name;
+    std::error_code ec;
+    std::filesystem::create_directories(dir, ec);
+    return dir;
+}
+
+// skins/arrow.png replaces the default arrow (white images tint best)
+static CCSprite* arrowSprite() {
+    auto custom = configFolder("skins") / "arrow.png";
+    std::error_code ec;
+    if (std::filesystem::exists(custom, ec)) {
+        if (auto spr = CCSprite::create(pathToUtf8(custom).c_str())) return spr;
+    }
+    return CCSprite::create("arrow.png"_spr);
+}
+
+static bool isUpscroll() {
+    return getSetting<"upscroll", bool>();
+}
+
 static bool isRoundNote() {
     if (isMania()) return true;
 

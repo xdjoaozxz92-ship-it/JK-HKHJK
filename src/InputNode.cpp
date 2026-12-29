@@ -47,7 +47,7 @@ bool InputNode::init(float height) {
         m_bg->setPositionY(10.f);
 
         // one sprite on the hit end of the note; both pointers so it tints like the circle
-        auto spr = CCSprite::create("arrow.png"_spr);
+        auto spr = arrowSprite();
         spr->setScale((isMania() ? 46.f : 28.f) / spr->getContentWidth());
         // mania order is left, down, up, right
         spr->setRotation(isMania()
@@ -55,6 +55,12 @@ bool InputNode::init(float height) {
             : std::array{-90.f, 0.f, 90.f, 180.f}[m_path]);
         spr->setPositionX(m_bg->getContentWidth() / 2.f);
         spr->setColor(m_color);
+
+        // the whole playfield is mirrored in upscroll, keep the arrow readable
+        if (isUpscroll()) {
+            spr->setScaleY(-spr->getScaleY());
+            spr->setRotation(-spr->getRotation());
+        }
 
         m_bg->addChild(spr, 2);
         m_half = m_otherHalf = spr;

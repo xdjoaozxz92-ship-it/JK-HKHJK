@@ -124,7 +124,7 @@ bool GamerPopup::init() {
     btn = Button::createWithNode(btnSpr, [this](Button*) {
         async::spawn(file::pick(
             file::PickMode::OpenFile,
-            { .defaultPath = dirs::getGameDir(), .filters = { { "Macros and charts", { "*.gdr", "*.gdr.json", "*.gdr2", "*.gh" } } } }
+            { .defaultPath = Mod::get()->getConfigDir() / "charts", .filters = { { "Macros and charts", { "*.gdr", "*.gdr.json", "*.gdr2", "*.gh" } } } }
         ),
         [this](file::PickResult result) {
             if (result.isOk()) {
