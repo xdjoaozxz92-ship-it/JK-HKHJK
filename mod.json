@@ -66,6 +66,11 @@
 			"type": "bool",
 			"default": true
 		},
+		"hit-sound": {
+			"name": "Hit Sound",
+			"type": "bool",
+			"default": true
+		},
 		"show-judgements": {
 			"name": "Show Input Judgements",
 			"type": "bool",

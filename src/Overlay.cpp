@@ -170,6 +170,26 @@ void Overlay::update(float dt) {
         m_timeDead += dt;
     }
 
+    // 3, 2, 1 before the first note reaches the line
+    auto countdown = static_cast<CCLabelBMFont*>(this->getChildByID("countdown"_spr));
+    if (!countdown) {
+        countdown = CCLabelBMFont::create("", "bigFont.fnt");
+        countdown->setID("countdown"_spr);
+        countdown->setPosition(CCDirector::get()->getWinSize() / 2.f);
+        this->addChild(countdown, 10);
+    }
+
+    float wait = 0.f;
+    if (!m_nodes.empty() && !m_dead && !m_completed) {
+        auto first = m_nodes.front();
+        wait = (first->getPositionY() - first->getContentHeight() - 39.f) / (60.f * getSetting<"speed", float>());
+    }
+
+    countdown->setVisible(wait > 0.f && wait <= 3.f);
+    if (countdown->isVisible()) {
+        countdown->setString(fmt::format("{}", static_cast<int>(std::ceil(wait))).c_str());
+    }
+
     m_pathsAvailable = {false, false, false, false};
     m_killablePaths = {false, false, false, false};
 
@@ -758,7 +778,7 @@ void Overlay::spawnThingy(int path, int accuracy) {
         }
 
         auto lbl = CCLabelBMFont::create(text.c_str(), "bigFont.fnt");
-        lbl->setScale(0.256f);
+        lbl->setScale(0.45f);
         lbl->setAnchorPoint({0, 0});
 
         auto renderTexture = CCRenderTexture::create(lbl->getScaledContentWidth(), lbl->getScaledContentHeight());
@@ -835,6 +855,10 @@ void Overlay::spawnThingy(int path, int accuracy) {
 
     if (accuracy <= 0) {
         return;
+    }
+
+    if (getSetting<"hit-sound", bool>()) {
+        FMODAudioEngine::sharedEngine()->playEffect("counter003.ogg");
     }
 
     auto light = m_lights[path];

@@ -32,7 +32,7 @@ void ProPlayLayer::startGuitarHero(bool resume) {
 
     std::vector<std::array<uint64_t, 3>> chart;
 
-    if (path.extension() == ".json") {
+    if (path.extension() == ".gh" || path.extension() == ".json") {
         std::ifstream file(path, std::ios::binary);
         std::string text((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
         auto json = matjson::parse(text);
