@@ -16,8 +16,49 @@ class ChartEditorPopup : public Popup {
     std::array<CCLabelBMFont*, 8> m_times{};
     CCLabelBMFont* m_info = nullptr;
 
+    std::vector<std::vector<std::array<int, 3>>> m_history;
+    inline static std::vector<std::array<int, 3>> s_clipboard;
+
+    void remember() { m_history.push_back(m_notes); }
+
+    void undo() {
+        if (m_history.empty()) return;
+        m_notes = m_history.back();
+        m_history.pop_back();
+        this->refresh();
+    }
+
+    // copies the 8 rows on screen, relative to the bottom one
+    void copy() {
+        s_clipboard.clear();
+        for (auto const& n : m_notes) {
+            if (n[0] >= m_first && n[0] < m_first + 8) {
+                s_clipboard.push_back({ n[0] - m_first, n[1], std::min(n[2], m_first + 7 - n[0]) });
+            }
+        }
+    }
+
+    void paste() {
+        if (s_clipboard.empty()) return;
+        this->remember();
+        std::erase_if(m_notes, [&](auto const& n) {
+            return n[0] <= m_first + 7 && m_first <= n[0] + n[2];
+        });
+        for (auto const& n : s_clipboard) {
+            m_notes.push_back({ m_first + n[0], n[1], n[2] });
+        }
+        std::sort(m_notes.begin(), m_notes.end());
+        this->refresh();
+    }
+
+    void mirror() {
+        this->remember();
+        for (auto& n : m_notes) n[1] = 3 - n[1];
+        this->refresh();
+    }
+
     std::filesystem::path chartPath() {
-        return utf8ToPath(Mod::get()->getSaveDir().string()) / fmt::format("chart-{}.gdr.json", getIDString(m_level));
+        return utf8ToPath(Mod::get()->getSaveDir().string()) / fmt::format("chart-{}.gh", getIDString(m_level));
     }
 
     double stepTime() { return 30.0 / m_bpm; }
@@ -32,6 +73,12 @@ class ChartEditorPopup : public Popup {
 
     void load() {
         std::ifstream file(this->chartPath(), std::ios::binary);
+        if (!file) {
+            // charts saved before the .gh extension
+            auto old = this->chartPath();
+            old.replace_extension(".gdr.json");
+            file = std::ifstream(old, std::ios::binary);
+        }
         if (!file) return;
         std::string text((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
         auto parsed = matjson::parse(text);
@@ -73,6 +120,8 @@ class ChartEditorPopup : public Popup {
     }
 
     void toggle(int step, int lane) {
+        this->remember();
+
         auto hit = std::find_if(m_notes.begin(), m_notes.end(), [&](auto const& n) {
             return n[1] == lane && step >= n[0] && step <= n[0] + n[2];
         });
@@ -164,6 +213,11 @@ class ChartEditorPopup : public Popup {
         this->addButton("BPM-", { 164.f, 20.f }, [this] { m_bpm = std::max(40.0, m_bpm - 5.0); this->refresh(); });
         this->addButton("BPM+", { 213.f, 20.f }, [this] { m_bpm = std::min(300.0, m_bpm + 5.0); this->refresh(); });
         this->addButton("Save", { 265.f, 20.f }, [this] { this->save(); });
+
+        this->addButton("Undo", { 50.f, 243.f }, [this] { this->undo(); });
+        this->addButton("Copy", { 115.f, 243.f }, [this] { this->copy(); });
+        this->addButton("Paste", { 182.f, 243.f }, [this] { this->paste(); });
+        this->addButton("Mirror", { 250.f, 243.f }, [this] { this->mirror(); });
 
         this->refresh();
         return true;
