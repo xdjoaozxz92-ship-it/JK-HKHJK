@@ -30,7 +30,27 @@ void ProPlayLayer::startGuitarHero(bool resume) {
 
     std::vector<gdr::Input<>> inputs;
 
-    if (path.extension() == ".gdr" || path.extension() == ".json") {
+    std::vector<std::array<uint64_t, 3>> chart;
+
+    if (path.extension() == ".json") {
+        std::ifstream file(path, std::ios::binary);
+        std::string text((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+        auto json = matjson::parse(text);
+
+        if (json.isOk() && json.unwrap().contains("geohero")) {
+            for (auto const& note : json.unwrap()["notes"]) {
+                chart.push_back({
+                    static_cast<uint64_t>(note[0].asInt().unwrapOr(0)),
+                    static_cast<uint64_t>(note[1].asInt().unwrapOr(0)),
+                    static_cast<uint64_t>(note[2].asInt().unwrapOr(0))
+                });
+            }
+        }
+    }
+
+    if (!chart.empty()) {
+        // chart from the editor, no macro to read
+    } else if (path.extension() == ".gdr" || path.extension() == ".json") {
         std::ifstream f(path, std::ios::binary);
 
         f.seekg(0, std::ios::end);
@@ -59,6 +79,7 @@ void ProPlayLayer::startGuitarHero(bool resume) {
         inputs = importRes.unwrap().inputs;
     }
 
+    f->overlay->m_chart = chart;
     f->overlay->loadGame(inputs, !resume ? m_gameState.m_levelTime : 0.f);
     f->started = true;
 

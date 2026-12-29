@@ -21,7 +21,7 @@ bool InputNode::init(float height) {
     auto square = getSetting<"note-style", std::string>() != "Rounded Square";
 
     m_bg = NineSlice::create(square ? "square.png"_spr : "square02b_001.png");
-    m_bg->setContentSize({circle ? 20.f : 26.f, circle ? std::max(0.f, height - 20.f) : height});
+    m_bg->setContentSize({arrow ? 10.f : circle ? 20.f : 26.f, circle ? std::max(0.f, height - 20.f) : height});
     m_bg->setAnchorPoint({0, 0});
     m_bg->setColor(ccc3(
         m_color.r + (255 - m_color.r) * 0.15f,
@@ -102,6 +102,7 @@ void InputNode::flipArrow() {
     // the hit buttons are drawn upside down, so undo that for the arrow
     if (m_half && getSetting<"note-style", std::string>() == "Arrow") {
         m_half->setScaleY(-m_half->getScaleY());
+        m_half->setRotation(-m_half->getRotation());
     }
 }
 

@@ -372,12 +372,17 @@ void Overlay::loadGame(const std::vector<gdr::Input<>>& inputs, float offset) {
         prevDown = down;
     }
 
+    for (auto const& note : m_chart) {
+        cleanInputs.push_back({ .frame = note[1], .duration = note[2] });
+    }
+
     auto generator = random::Generator(seed);
+    size_t chartIndex = 0;
 
     m_totalInputs = cleanInputs.size();
 
     for (const auto& input : cleanInputs) {
-        auto idx = generator.generate<int>(0, 4);
+        auto idx = m_chart.empty() ? generator.generate<int>(0, 4) : static_cast<int>(m_chart[chartIndex++][0] % 4);
         auto parent = m_paths[idx];
         auto color = std::array{ccColor3B{ 55, 180, 230 }, ccColor3B{ 221, 210, 52 }, ccColor3B{241, 60, 62}, ccColor3B{ 102, 224, 54 }}[idx];
         auto height = input.duration / 4.f * getSetting<"speed", float>() + 17.f;

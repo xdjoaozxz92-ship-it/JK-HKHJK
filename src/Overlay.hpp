@@ -97,6 +97,9 @@ public:
     static Overlay* create(PlayLayer*);
 
     void loadGame(const std::vector<gdr::Input<>>&, float = 0.f);
+
+    // editor chart: {lane, frame, duration}, empty for normal macros
+    std::vector<std::array<uint64_t, 3>> m_chart;
     void resetGame(float);
     void died();
     void completed();
