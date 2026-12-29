@@ -17,7 +17,7 @@ class ChartEditorPopup : public Popup {
     CCLabelBMFont* m_info = nullptr;
 
     std::filesystem::path chartPath() {
-        return Mod::get()->getSaveDir() / fmt::format("chart-{}.gdr.json", getIDString(m_level));
+        return utf8ToPath(Mod::get()->getSaveDir().string()) / fmt::format("chart-{}.gdr.json", getIDString(m_level));
     }
 
     double stepTime() { return 30.0 / m_bpm; }
