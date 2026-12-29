@@ -44,7 +44,7 @@ bool Overlay::init() {
             ->setAxisAlignment(AxisAlignment::Center)
             ->setAutoScale(false)
             ->setAutoGrowAxis(true)
-            ->setGap(30.f)
+            ->setGap(isMania() ? 0.f : 30.f)
             ->ignoreInvisibleChildren(false)
     );
 
@@ -56,10 +56,10 @@ bool Overlay::init() {
         return path;
     };
     
-    m_paths[0] = createPath(ccColor3B{58, 162, 237}, ccColor3B{ 130, 203, 255 });
-    m_paths[1] = createPath(ccColor3B{246, 183, 27}, ccColor3B{ 255, 213, 106 });
-    m_paths[2] = createPath(ccColor3B{238, 49, 51}, ccColor3B{ 255, 125, 127 });
-    m_paths[3] = createPath(ccColor3B{92, 208, 68}, ccColor3B{ 134, 255, 110 });
+    m_paths[0] = isMania() ? createPath(ccColor3B{ 150, 150, 165 }, ccColor3B{ 225, 225, 235 }) : createPath(ccColor3B{58, 162, 237}, ccColor3B{ 130, 203, 255 });
+    m_paths[1] = isMania() ? createPath(ccColor3B{ 58, 130, 220 }, ccColor3B{ 130, 200, 255 }) : createPath(ccColor3B{246, 183, 27}, ccColor3B{ 255, 213, 106 });
+    m_paths[2] = isMania() ? createPath(ccColor3B{ 58, 130, 220 }, ccColor3B{ 130, 200, 255 }) : createPath(ccColor3B{238, 49, 51}, ccColor3B{ 255, 125, 127 });
+    m_paths[3] = isMania() ? createPath(ccColor3B{ 150, 150, 165 }, ccColor3B{ 225, 225, 235 }) : createPath(ccColor3B{92, 208, 68}, ccColor3B{ 134, 255, 110 });
 
     container->updateLayout();
 
@@ -102,6 +102,14 @@ bool Overlay::init() {
     
     this->addChild(gradient);
     this->addChild(CCLayerColor::create({10, 10, 13, 255}, winSize.width, 7));
+    if (isMania()) {
+        this->setColor({0, 0, 0});
+        m_gradient->setVisible(false);
+        for (auto child : CCArrayExt<CCNode*>(this->getChildren())) {
+            if (typeinfo_cast<CCParticleSystem*>(child)) child->setVisible(false);
+        }
+    }
+
     this->LABELS();
     this->initButtons();
 

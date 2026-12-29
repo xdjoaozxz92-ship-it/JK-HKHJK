@@ -80,7 +80,13 @@ static void setHookEnabled(std::string_view name, bool enabled) {
 }
 
 // "Arrow" uses the same layout as "Circle"
+static bool isMania() {
+    return getSetting<"mania-style", bool>();
+}
+
 static bool isRoundNote() {
+    if (isMania()) return true;
+
     auto style = getSetting<"note-style", std::string>();
     return style == "Circle" || style == "Arrow";
 }

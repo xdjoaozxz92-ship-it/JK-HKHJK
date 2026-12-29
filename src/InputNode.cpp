@@ -16,12 +16,17 @@ InputNode* InputNode::create(const ccColor3B& color, float height, int frame, in
 }
 
 bool InputNode::init(float height) {
+    // osu!mania: pink side arrows, cyan middle arrows
+    if (isMania()) {
+        m_color = m_path == 1 || m_path == 2 ? ccColor3B{ 0, 240, 255 } : ccColor3B{ 255, 60, 185 };
+    }
+
     auto circle = isRoundNote();
-    auto arrow = getSetting<"note-style", std::string>() == "Arrow";
+    auto arrow = isMania() || getSetting<"note-style", std::string>() == "Arrow";
     auto square = getSetting<"note-style", std::string>() != "Rounded Square";
 
     m_bg = NineSlice::create(square ? "square.png"_spr : "square02b_001.png");
-    m_bg->setContentSize({arrow ? 10.f : circle ? 20.f : 26.f, circle ? std::max(0.f, height - 20.f) : height});
+    m_bg->setContentSize({isMania() ? 30.f : arrow ? 10.f : circle ? 20.f : 26.f, circle ? std::max(0.f, height - 20.f) : height});
     m_bg->setAnchorPoint({0, 0});
     m_bg->setColor(ccc3(
         m_color.r + (255 - m_color.r) * 0.15f,
@@ -43,8 +48,11 @@ bool InputNode::init(float height) {
 
         // one sprite on the hit end of the note; both pointers so it tints like the circle
         auto spr = CCSprite::create("arrow.png"_spr);
-        spr->setScale(28.f / spr->getContentWidth());
-        spr->setRotation(std::array{-90.f, 0.f, 90.f, 180.f}[m_path]);
+        spr->setScale((isMania() ? 46.f : 28.f) / spr->getContentWidth());
+        // mania order is left, down, up, right
+        spr->setRotation(isMania()
+            ? std::array{-90.f, 180.f, 0.f, 90.f}[m_path]
+            : std::array{-90.f, 0.f, 90.f, 180.f}[m_path]);
         spr->setPositionX(m_bg->getContentWidth() / 2.f);
         spr->setColor(m_color);
 
@@ -100,7 +108,13 @@ bool InputNode::init(float height) {
 
 void InputNode::flipArrow() {
     // the hit buttons are drawn upside down, so undo that for the arrow
-    if (m_half && getSetting<"note-style", std::string>() == "Arrow") {
+    // receptors stay grey in mania, only notes have color
+    if (m_half && isMania()) {
+        m_color = { 110, 110, 120 };
+        m_half->setColor(m_color);
+    }
+
+    if (m_half && (isMania() || getSetting<"note-style", std::string>() == "Arrow")) {
         m_half->setScaleY(-m_half->getScaleY());
         m_half->setRotation(-m_half->getRotation());
     }

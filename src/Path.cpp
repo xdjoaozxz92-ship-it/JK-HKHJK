@@ -1,4 +1,5 @@
 #include "Path.hpp"
+#include "Includes.hpp"
 
 Path::Path(const ccColor3B& color, const ccColor3B& colorBright)
     : m_color(color), m_colorBright(colorBright) {}
@@ -61,6 +62,13 @@ bool Path::init() {
 
     this->addChild(m_layer);
 
+    // no lane background in mania
+    if (isMania()) {
+        m_layer->setOpacity(0);
+        m_gradient->setOpacity(0);
+        for (auto side : m_lines) side->setOpacity(0);
+    }
+
     return true;
 }
 
@@ -114,7 +122,7 @@ void Path::setError(bool erroring) {
     if (!erroring) {
         m_gradient->runAction(CCSpawn::createWithTwoActions(
             CCEaseSineInOut::create(CCTintTo::create(0.26f, 255, 255, 255)),
-            CCEaseSineInOut::create(CCFadeTo::create(0.26f, 29))
+            CCEaseSineInOut::create(CCFadeTo::create(0.26f, isMania() ? 0 : 29))
         ));
         return;
     }

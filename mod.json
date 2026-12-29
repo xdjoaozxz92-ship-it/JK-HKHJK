@@ -9,7 +9,7 @@
 	"id": "joaogdy.geo-mania",
 	"name": "Geo!Mania",
 	"version": "v1.0.1",
-	"developer": "Zilko",
+	"developer": "Joaogdy",
 	"description": "make the game feel like a real rhythm game",
 	"dependencies": {
 		"cvolton.level-id-api": ">=2.0.0",
@@ -66,6 +66,11 @@
 			"type": "bool",
 			"default": true
 		},
+		"mania-style": {
+			"name": "osu!mania Style",
+			"type": "bool",
+			"default": true
+		},
 		"hit-sound": {
 			"name": "Hit Sound",
 			"type": "bool",
@@ -84,17 +89,17 @@
 		"yellow-key": {
 			"type": "keybind",
 			"name": "Yellow Lane Key",
-			"default": "Up"
+			"default": "Down"
 		},
 		"red-key": {
 			"type": "keybind",
 			"name": "Red Lane Key",
-			"default": "Right"
+			"default": "Up"
 		},
 		"green-key": {
 			"type": "keybind",
 			"name": "Green Lane Key",
-			"default": "Down"
+			"default": "Right"
 		},
 		"any-key": {
 			"name": "Any Key Works",
