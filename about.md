@@ -1,6 +1,6 @@
 # <c-fed9ff>Geo</c><c-febaff>Hero</c>
 
-Transform you're Geometry Dash experience into a Guitar Hero inspired rhythm game!
+Turn your Geometry Dash experience into Geo!Mania, an osu!mania inspired rhythm game!
 
 1. get a macro of the level, .gdr, .gdr.json, and .gdr2 are supported
 2. select it in the menu you can open in the pause menu

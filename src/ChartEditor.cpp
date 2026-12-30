@@ -112,12 +112,12 @@ class ChartEditorPopup : public Popup {
         file.close();
 
         if (!file) {
-            FLAlertLayer::create("GeoHero", "Could not save the chart.", "OK")->show();
+            FLAlertLayer::create("Geo!Mania", "Could not save the chart.", "OK")->show();
             return;
         }
 
         Mod::get()->setSavedValue(getIDString(m_level), pathToUtf8(this->chartPath()));
-        FLAlertLayer::create("GeoHero", "Chart saved! Play the level and press GeoHero.", "OK")->show();
+        FLAlertLayer::create("Geo!Mania", "Chart saved! Play the level and press the mod button.", "OK")->show();
     }
 
     void toggle(int step, int lane) {
@@ -236,7 +236,7 @@ public:
     }
 };
 
-class $modify(GeoHeroEditorUI, EditorUI) {
+class $modify(GeoManiaEditorUI, EditorUI) {
     bool init(LevelEditorLayer* layer) {
         if (!EditorUI::init(layer)) return false;
 
@@ -246,10 +246,10 @@ class $modify(GeoHeroEditorUI, EditorUI) {
         spr->addChild(icon);
         spr->setScale(0.65f);
 
-        auto btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(GeoHeroEditorUI::onChartEditor));
+        auto btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(GeoManiaEditorUI::onChartEditor));
 
         auto menu = CCMenu::create();
-        menu->setID("geohero-editor-menu"_spr);
+        menu->setID("geomania-editor-menu"_spr);
         menu->setPosition({ 75.f, CCDirector::get()->getWinSize().height / 2.f });
         menu->addChild(btn);
         this->addChild(menu, 100);

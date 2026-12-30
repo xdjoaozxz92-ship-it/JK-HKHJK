@@ -27,7 +27,7 @@ void GamerPopup::updateButton() {
 bool GamerPopup::init() {
     Popup::init(264, 161);
 
-    this->setTitle("GeoHero");
+    this->setTitle("Geo!Mania");
 
     auto btn = Button::createWithSpriteFrameName("GJ_optionsBtn_001.png", [](Button*) {
         geode::openSettingsPopup(Mod::get(), false);

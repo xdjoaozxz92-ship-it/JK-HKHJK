@@ -93,7 +93,7 @@ $on_mod(Loaded) {
 
 }
 
-class $modify(GeoHeroPauseLayer, PauseLayer) {
+class $modify(GeoManiaPauseLayer, PauseLayer) {
 
     void customSetup() {
         PauseLayer::customSetup();
@@ -105,18 +105,18 @@ class $modify(GeoHeroPauseLayer, PauseLayer) {
         spr->addChild(spr2);
         spr->setScale(0.6f);
 
-        auto btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(GeoHeroPauseLayer::onGeoHero));
-        btn->setID("geohero-button"_spr);
+        auto btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(GeoManiaPauseLayer::onGeoMania));
+        btn->setID("geomania-button"_spr);
 
         auto menu = CCMenu::create();
-        menu->setID("geohero-menu"_spr);
+        menu->setID("geomania-menu"_spr);
         menu->setPosition({30.f, CCDirector::get()->getWinSize().height / 2.f});
         menu->addChild(btn);
 
         this->addChild(menu, 100);
     }
 
-    void onGeoHero(CCObject*) {
+    void onGeoMania(CCObject*) {
         if (auto pl = PlayLayer::get()) {
             GamerPopup::create(pl->m_level)->show();
         }

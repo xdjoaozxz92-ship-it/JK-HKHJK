@@ -9,7 +9,7 @@
 	"id": "joaogdy.geo-mania",
 	"name": "Geo!Mania",
 	"version": "v1.0.1",
-	"developer": "Joaogdy",
+	"developer": "Zilko",
 	"description": "make the game feel like a real rhythm game",
 	"dependencies": {
 		"cvolton.level-id-api": ">=2.0.0",
