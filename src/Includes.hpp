@@ -103,7 +103,7 @@ static CCSprite* arrowSprite() {
 }
 
 static bool isUpscroll() {
-    return true; // targets always on top
+    return false; // targets at the bottom, notes fall from above
 }
 
 static bool isRoundNote() {

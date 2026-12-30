@@ -208,8 +208,6 @@ void Overlay::update(float dt) {
         m_timeDead += dt;
     }
 
-    this->setScaleY(-1.f);
-
     // big combo in the middle of the playfield
     auto big = static_cast<CCLabelBMFont*>(this->getChildByID("big-combo"_spr));
     if (!big) {
