@@ -208,6 +208,30 @@ void Overlay::update(float dt) {
         m_timeDead += dt;
     }
 
+    this->setScaleY(-1.f);
+
+    // big combo in the middle of the playfield
+    auto big = static_cast<CCLabelBMFont*>(this->getChildByID("big-combo"_spr));
+    if (!big) {
+        big = CCLabelBMFont::create("0", "bigFont.fnt");
+        big->setID("big-combo"_spr);
+        auto win = CCDirector::get()->getWinSize();
+        big->setPosition({ win.width / 2.f, win.height * 0.62f });
+        this->addChild(big, 9);
+    }
+
+    big->setVisible(m_combo > 1 && !m_dead && !m_completed);
+    auto text = fmt::format("{}", m_combo);
+    float flip = isUpscroll() ? -1.f : 1.f;
+    if (text != big->getString()) {
+        // small pop every time the combo grows
+        big->setString(text.c_str());
+        big->stopAllActions();
+        big->setScaleX(1.1f);
+        big->setScaleY(1.1f * flip);
+        big->runAction(CCScaleTo::create(0.12f, 0.8f, 0.8f * flip));
+    }
+
     // 3, 2, 1 before the first note reaches the line
     auto countdown = static_cast<CCLabelBMFont*>(this->getChildByID("countdown"_spr));
     if (!countdown) {

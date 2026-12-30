@@ -8,7 +8,7 @@
 	},
 	"id": "joaogdy.geo-mania",
 	"name": "Geo!Mania",
-	"version": "v1.0.1",
+	"version": "v1.1.0",
 	"developer": "Zilko",
 	"description": "make the game feel like a real rhythm game",
 	"dependencies": {
@@ -68,11 +68,6 @@
 		},
 		"mania-style": {
 			"name": "osu!mania Style",
-			"type": "bool",
-			"default": true
-		},
-		"upscroll": {
-			"name": "Upscroll (FNF)",
 			"type": "bool",
 			"default": true
 		},
