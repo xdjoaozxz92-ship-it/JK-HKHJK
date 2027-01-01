@@ -48,7 +48,7 @@ bool Overlay::init() {
             ->ignoreInvisibleChildren(false)
     );
 
-    this->addChild(container);
+    this->addChild(container, 3); // notes in front of the grey targets (z 2)
 
     auto createPath = [winSize, container, this](const ccColor3B& color, const ccColor3B& colorBright) -> Path* {
         auto path = Path::create(color, colorBright);
